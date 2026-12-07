@@ -26,11 +26,11 @@ const assert = require('node:assert/strict');
     await page.locator('#taskForm [name="title"]').fill('Teste automatizado de persistência');
     await page.locator('#taskForm [name="subject"]').fill('Matemática');
     await page.locator('#taskForm button[type="submit"], #taskForm button:not([type])').click();
-    await page.getByText('Teste automatizado de persistência', { exact: true }).waitFor();
+    await page.locator('#taskTable').getByText('Teste automatizado de persistência', { exact: true }).waitFor();
     await page.reload({ waitUntil: 'networkidle' });
     await page.locator('.page.active').waitFor();
     await page.locator('.nav button[data-page="tasks"]').click();
-    await page.getByText('Teste automatizado de persistência', { exact: true }).waitFor();
+    await page.locator('#taskTable').getByText('Teste automatizado de persistência', { exact: true }).waitFor();
 
     // Update the profile and verify that the exported backup includes it.
     await page.locator('.profile-chip').click();
