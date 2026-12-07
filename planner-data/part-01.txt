@@ -297,7 +297,7 @@ td strong{color:var(--wine)!important}
 input[type="checkbox"]{accent-color:#c96f83!important}
 
 /* Responsividade */
-@media(max-width:1100px){
+@media(max-width:900px){
  .sidebar{width:184px!important}
  .main{margin-left:184px!important;width:calc(100% - 184px)!important;padding:22px 18px 38px!important}
  .two-col{grid-template-columns:1fr!important}
