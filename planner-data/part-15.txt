@@ -97,6 +97,17 @@
 <div class="field"><label>Atividade</label><input name="activity" placeholder="Ex.: Funções — exercícios" required></div>
 <div class="field full"><button class="btn">Salvar bloco</button></div></form></div></div>
 
+
+<div class="modal-back" id="calendarEventModal"><div class="modal"><div class="modal-head"><h2 id="calendarEventTitle">Adicionar ao calendário</h2><button class="close" type="button" onclick="closeModal('calendarEventModal')">×</button></div><form id="calendarEventForm" class="form-grid">
+<div class="field full"><label for="calendarEventName">Título</label><input id="calendarEventName" name="title" required maxlength="100" placeholder="Ex.: Estudar funções"></div>
+<div class="field"><label for="calendarEventKind">Tipo</label><select id="calendarEventKind" name="kind"><option value="task">Tarefa</option><option value="event">Compromisso</option></select></div>
+<div class="field"><label for="calendarEventSubject">Disciplina (opcional)</label><input id="calendarEventSubject" name="subject" placeholder="Ex.: Matemática"></div>
+<div class="field"><label for="calendarEventDate">Data</label><input id="calendarEventDate" name="date" type="date" required></div>
+<div class="field"><label for="calendarEventStart">Começa às</label><input id="calendarEventStart" name="startTime" type="time" required></div>
+<div class="field"><label for="calendarEventEnd">Termina às</label><input id="calendarEventEnd" name="endTime" type="time"></div>
+<div class="field full"><label for="calendarEventNotes">Observações (opcional)</label><textarea id="calendarEventNotes" name="notes" rows="2" placeholder="Detalhes"></textarea></div>
+<div class="field full"><button class="btn" type="submit">Salvar no calendário</button></div></form><p class="note">Tarefas criadas aqui também aparecem na aba Tarefas. Compromissos ficam registrados no calendário.</p></div></div>
+
 <div class="modal-back" id="contentModal"><div class="modal"><div class="modal-head"><h2>Novo conteúdo</h2><button class="close" onclick="closeModal('contentModal')">×</button></div><form id="contentForm" class="form-grid">
 <div class="field"><label>Disciplina</label><input name="subject" required placeholder="Ex.: Biologia"></div><div class="field"><label>Conteúdo</label><input name="content" required placeholder="Ex.: Citologia"></div><div class="field full"><label>Status</label><select name="status"><option value="0">Não iniciado</option><option value="50">Em andamento</option><option value="100">Concluído</option></select></div><div class="field full"><button class="btn">Salvar conteúdo</button></div></form></div></div>
 
@@ -145,7 +156,7 @@ let data = {
   {day:'Domingo',time:'09:00–10:00',subject:'Ciências da Natureza',activity:'Questões e retomada de conteúdo'},
   {day:'Domingo',time:'10:00–13:00',subject:'Revisão geral',activity:'Questões, caderno de erros e revisão semanal'}
  ]),
- contents:read('contents',[]),tasks:read('tasks',[]),reviews:read('reviews',[]),essays:read('essays',[]),mocks:read('mocks',[]),errors:read('errors',[]),studies:read('studies',[]),repertoires:read('repertoires',[])
+ contents:read('contents',[]),tasks:read('tasks',[]),reviews:read('reviews',[]),calendarEvents:read('calendarEvents',[]),essays:read('essays',[]),mocks:read('mocks',[]),errors:read('errors',[]),studies:read('studies',[]),repertoires:read('repertoires',[])
 };
 const roadmapPlan = [
  {month:'Dezembro 2026',phase:'Fase 1 · Construção da base',goal:'Construir fundamentos e pré-requisitos. Priorizar compreensão, exemplos resolvidos e exercícios básicos.',weekly:'Manter 2h de redação por semana e reservar 1h para revisão e questões.',groups:[
