@@ -111,6 +111,94 @@ $('#todayDate').textContent=new Date().toLocaleDateString('pt-BR',{day:'2-digit'
 applyProfile();
 initRoadmap();
 renderAll();
+
+
+/* ENEM Planner 2027 · inteligência integrada */
+(()=>{
+ const style=document.createElement('style');
+ style.textContent='#smartDashboard{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:16px 0}'+
+ '#smartDashboard .smart-card,#mockInsights .smart-card,#repertoirePanel{background:var(--card,#fff);border:1px solid var(--line,#eadde2);border-radius:16px;padding:17px;min-width:0}'+
+ '.smart-card h3,#repertoirePanel h3{font-family:Georgia,serif;color:var(--wine);font-size:16px;margin:0 0 6px}.smart-muted{color:var(--muted,#8b7b82);font-size:11px;line-height:1.5}'+
+ '.smart-track{height:9px;background:#f5e8ed;border-radius:99px;overflow:hidden;margin:8px 0}.smart-track span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#d76f98,#efb6ca)}'+
+ '.smart-row{display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:12px;margin:9px 0}.smart-tag{display:inline-flex;border-radius:99px;background:#fff1d1;color:#86651a;padding:4px 8px;font-size:10px;font-weight:700}'+
+ '.smart-subject{margin:10px 0}.smart-subject-head{display:flex;justify-content:space-between;gap:8px;font-size:11px}'+
+ '#mockInsights{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:0 0 16px}#mockInsights .smart-card{background:var(--card,#fff)}'+
+ '#repertoirePanel{margin:16px 0}#repertoireForm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}'+
+ '#repertoireForm label{display:block;font-size:11px;font-weight:700;margin-bottom:4px;color:var(--wine)}#repertoireForm input,#repertoireForm textarea{width:100%;min-width:0;border:1px solid var(--line,#eadde2);border-radius:9px;padding:9px;background:#fffdfc;color:var(--ink,#493c42);font:inherit;font-size:12px}'+
+ '#repertoireForm .full{grid-column:1/-1}.repertoire-item{padding:11px 0;border-top:1px solid var(--line,#eadde2);display:flex;gap:12px;justify-content:space-between;align-items:flex-start}.repertoire-item strong{font-size:12px;color:var(--wine)}.repertoire-item p{font-size:11px;color:var(--muted,#8b7b82);margin:4px 0;white-space:pre-wrap}'+
+ '@media(max-width:760px){#smartDashboard,#mockInsights{grid-template-columns:1fr}#repertoireForm{grid-template-columns:1fr}#repertoireForm .full{grid-column:auto}}';
+ document.head.appendChild(style);
+ const dash=document.getElementById('dashboard');
+ if(dash&&!document.getElementById('smartDashboard')){
+  const anchor=dash.querySelector('.grid.two-col');
+  if(anchor)anchor.insertAdjacentHTML('beforebegin','<div id="smartDashboard">'+
+   '<article class="smart-card"><h3>Seu ritmo de estudos</h3><p class="smart-muted">Meta semanal de 14 horas.</p><div class="smart-row"><span>Esta semana</span><strong id="smartWeekLabel">0h / 14h</strong></div><div class="smart-track"><span id="smartWeekBar" style="width:0%"></span></div><div class="smart-row"><span>Este mês</span><strong id="smartMonthLabel">0h / 56h</strong></div><div class="smart-track"><span id="smartMonthBar" style="width:0%"></span></div><p class="smart-muted" id="smartPlanCompare"></p></article>'+
+   '<article class="smart-card"><h3>O que merece atenção</h3><p class="smart-muted">Sinais calculados a partir dos seus dados.</p><div id="smartAttention" class="smart-muted"></div></article>'+
+   '<article class="smart-card"><h3>Progresso por disciplina</h3><p class="smart-muted">Conteúdos marcados como estudados.</p><div id="smartSubjectProgress"></div></article>'+
+   '<article class="smart-card"><h3>Ajustes inteligentes</h3><p class="smart-muted">Pendências e distribuição do cronograma.</p><div id="smartScheduleAdvice" class="smart-muted"></div><div class="toolbar" style="margin-top:12px"><button class="btn secondary" type="button" onclick="replanOverdueTasks()">Reorganizar atrasadas</button><button class="btn secondary" type="button" onclick="showPage(\'schedule\')">Abrir cronograma</button></div></article></div>');
+ }
+ const mockCards=document.getElementById('mockCards');
+ if(mockCards&&!document.getElementById('mockInsights'))mockCards.insertAdjacentHTML('beforebegin','<div id="mockInsights"><article class="smart-card"><h3>Comparação com o simulado anterior</h3><div id="mockComparison" class="smart-muted"></div></article><article class="smart-card"><h3>Prioridade de treino</h3><div id="mockPriority" class="smart-muted"></div></article></div>');
+ const essayCards=document.getElementById('essayCards');
+ if(essayCards&&!document.getElementById('repertoirePanel'))essayCards.insertAdjacentHTML('beforebegin','<section id="repertoirePanel"><div class="toolbar" style="justify-content:space-between"><div><h3>Banco de repertórios</h3><p class="smart-muted">Referências, ideias e conexões argumentativas.</p></div><span class="smart-tag">Repertório ativo</span></div><form id="repertoireForm"><div><label>Referência</label><input name="title" required maxlength="100" placeholder="Ex.: Constituição Federal de 1988"></div><div><label>Tema relacionado</label><input name="theme" maxlength="100" placeholder="Ex.: Educação e cidadania"></div><div class="full"><label>Como conectar ao argumento</label><textarea name="connection" rows="2" required maxlength="500" placeholder="Explique a ideia e como ela sustenta uma tese."></textarea></div><div><label>Área / origem</label><input name="source" maxlength="80" placeholder="Ex.: História, filme, legislação"></div><div class="full"><button class="btn" type="submit">Salvar repertório</button></div></form><div id="repertoireList" class="smart-muted"></div></section>');
+ const errorForm=document.getElementById('errorForm');
+ if(errorForm&&!errorForm.querySelector('[name="category"]')){
+  const reason=errorForm.querySelector('[name="reason"]');
+  if(reason)reason.closest('.field').insertAdjacentHTML('beforebegin','<div class="field full"><label for="errorCategory">Tipo de erro</label><select id="errorCategory" name="category"><option value="Conteúdo">Falta de conteúdo</option><option value="Interpretação">Interpretação</option><option value="Cálculo">Cálculo / procedimento</option><option value="Atenção">Desatenção</option><option value="Tempo">Gestão do tempo</option><option value="Estratégia">Estratégia de resolução</option></select></div>');
+ }
+ const localDate=d=>{const x=new Date(d);return new Date(x.getFullYear(),x.getMonth(),x.getDate())};
+ const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+ const weekStart=()=>{const n=localDate(new Date());n.setDate(n.getDate()-(n.getDay()+6)%7);return n};
+ const hoursInRange=range=>{const m=String(range||'').match(/(\d{1,2}):(\d{2})\s*[–—-]\s*(\d{1,2}):(\d{2})/);return m?Math.max(0,((+m[3]*60 + +m[4])-(+m[1]*60 + +m[2]))/60):0};
+ const clamp=n=>Math.max(0,Math.min(100,n));
+ function renderSmartDashboard(){
+  const now=localDate(new Date()),start=weekStart(),end=new Date(start);end.setDate(end.getDate()+7);
+  const today=iso(now),month=today.slice(0,7);
+  const weekly=(data.studies||[]).filter(x=>x.date>=iso(start)&&x.date<iso(end)).reduce((s,x)=>s+(Number(x.hours)||0),0);
+  const monthly=(data.studies||[]).filter(x=>(x.date||'').slice(0,7)===month).reduce((s,x)=>s+(Number(x.hours)||0),0);
+  const planned=(data.schedule||[]).reduce((s,x)=>s+hoursInRange(x.time),0);
+  const wl=document.getElementById('smartWeekLabel'),wb=document.getElementById('smartWeekBar'),ml=document.getElementById('smartMonthLabel'),mb=document.getElementById('smartMonthBar');
+  if(wl)wl.textContent=weekly.toFixed(1).replace('.0','')+'h / 14h';if(wb)wb.style.width=clamp(weekly/14*100)+'%';
+  if(ml)ml.textContent=monthly.toFixed(1).replace('.0','')+'h / 56h';if(mb)mb.style.width=clamp(monthly/56*100)+'%';
+  const pc=document.getElementById('smartPlanCompare');if(pc)pc.textContent='Cronograma cadastrado: '+planned.toFixed(1).replace('.0','')+'h por semana · '+(weekly>planned?'Você passou':weekly<planned?'Faltam':'Meta do cronograma atingida')+' '+Math.abs(weekly-planned).toFixed(1)+'h em relação aos blocos cadastrados.';
+  const entries=Object.entries(contentCatalog||{}).map(([subject,cats])=>{const all=Object.entries(cats).flatMap(([category,topics])=>topics.map(topic=>({key:[subject,category,topic].join('::')})));const done=all.filter(x=>contentProgress[x.key]?.status==='done').length;const progress=all.filter(x=>contentProgress[x.key]?.status==='progress').length;return {subject,total:all.length,done,progress,pct:all.length?Math.round(done/all.length*100):0}});
+  const subjectBox=document.getElementById('smartSubjectProgress');if(subjectBox)subjectBox.innerHTML=entries.map(x=>'<div class="smart-subject"><div class="smart-subject-head"><b>'+esc(x.subject)+'</b><span>'+x.done+'/'+x.total+' · '+x.pct+'%</span></div><div class="smart-track"><span style="width:'+x.pct+'%"></span></div></div>').join('');
+  const errCounts={};(data.errors||[]).forEach(x=>{const k=x.subject||'Sem disciplina';errCounts[k]=(errCounts[k]||0)+1});
+  const mocks=(data.mocks||[]).filter(x=>['ling','hum','nat','mat'].some(k=>x[k]!==null&&x[k]!==undefined&&x[k]!=='' )).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+  const areas=[['Linguagens','ling'],['Humanas','hum'],['Natureza','nat'],['Matemática','mat']];
+  const means=areas.map(([label,key])=>{const vals=mocks.map(x=>x[key]).filter(v=>v!==null&&v!==undefined&&v!=='').map(Number);return {label,mean:vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:null}});
+  const lowest=means.filter(x=>x.mean!==null).sort((a,b)=>a.mean-b.mean)[0],leader=Object.entries(errCounts).sort((a,b)=>b[1]-a[1])[0];
+  const attention=document.getElementById('smartAttention');
+  if(attention){let bits=[];if(lowest)bits.push('<div class="smart-row"><span>Menor média nos simulados</span><strong>'+lowest.label+': '+lowest.mean.toFixed(1)+'/45</strong></div>');if(leader)bits.push('<div class="smart-row"><span>Mais erros registrados</span><strong>'+esc(leader[0])+': '+leader[1]+'</strong></div>');const least=entries.filter(x=>x.total&&x.pct<25).sort((a,b)=>a.pct-b.pct)[0];if(least)bits.push('<div class="smart-row"><span>Catálogo menos avançado</span><strong>'+esc(least.subject)+': '+least.pct+'%</strong></div>');attention.innerHTML=bits.length?bits.join(''):'<p>Registre conteúdos, questões e simulados para identificar prioridades com dados reais. Não vamos inventar pontos fracos.</p>'}
+  const overdue=(data.tasks||[]).filter(x=>!x.done&&x.date&&x.date<today),dueToday=(data.tasks||[]).filter(x=>!x.done&&x.date===today).length;
+  const advice=document.getElementById('smartScheduleAdvice');if(advice)advice.innerHTML='<div class="smart-row"><span>Tarefas atrasadas</span><strong>'+overdue.length+'</strong></div><div class="smart-row"><span>Para hoje</span><strong>'+dueToday+'</strong></div><p>'+(overdue.length?'Você pode redistribuir as tarefas atrasadas pelos próximos dias úteis.':'Nenhuma tarefa atrasada. Continue acompanhando as datas e evite acumular.')+'</p>';
+ }
+ function renderMockInsights(){
+  const list=(data.mocks||[]).slice().sort((a,b)=>(a.date||'').localeCompare(b.date||'')),a=list[list.length-2],b=list[list.length-1];
+  const cmp=document.getElementById('mockComparison');
+  if(cmp){if(!a||!b)cmp.textContent='Registre dois simulados para comparar sua evolução.';else{const areas=[['Linguagens','ling'],['Humanas','hum'],['Natureza','nat'],['Matemática','mat']];cmp.innerHTML=areas.map(([name,key])=>{const x=a[key],y=b[key];if(x==null||y==null||x===''||y==='')return '<div class="smart-row"><span>'+name+'</span><span>Dados insuficientes</span></div>';const d=Number(y)-Number(x);return '<div class="smart-row"><span>'+name+'</span><strong>'+(d>0?'+':'')+d+' acertos</strong></div>'}).join('')+'<p class="smart-muted">Comparação de acertos informados; não representa cálculo de TRI.</p>'}}
+  const priority=document.getElementById('mockPriority');
+  if(priority){const keys=[['Linguagens','ling'],['Humanas','hum'],['Natureza','nat'],['Matemática','mat']];const means=keys.map(([name,key])=>{const vals=list.map(x=>x[key]).filter(v=>v!=null&&v!=='').map(Number);return {name,mean:vals.length?vals.reduce((s,v)=>s+v,0)/vals.length:null}}).filter(x=>x.mean!==null).sort((x,y)=>x.mean-y.mean);priority.innerHTML=means.length?'<p>Entre as áreas com dados registrados, a menor média é <strong>'+means[0].name+'</strong> ('+means[0].mean.toFixed(1)+'/45).</p><p class="smart-muted">Use isso como sinal de prioridade, não como diagnóstico isolado.</p>':'Registre resultados por área para descobrir onde concentrar os próximos treinos.'}
+ }
+ function renderRepertoires(){const list=document.getElementById('repertoireList');if(!list)return;const items=data.repertoires||[];list.innerHTML=items.length?items.slice().reverse().map((x,i)=>'<article class="repertoire-item"><div><strong>'+esc(x.title)+'</strong><p>'+esc(x.theme||'Tema não definido')+' · '+esc(x.source||'Origem não informada')+'</p><p>'+esc(x.connection)+'</p></div><button class="mini" type="button" onclick="removeRepertoire('+(items.length-1-i)+')">Excluir</button></article>').join(''):'Seu banco ainda está vazio. Adicione referências com uma conexão argumentativa clara.'}
+ const repForm=document.getElementById('repertoireForm');
+ if(repForm)repForm.addEventListener('submit',e=>{e.preventDefault();const v=Object.fromEntries(new FormData(repForm).entries());data.repertoires.push({id:'rep_'+Date.now(),title:v.title.trim(),theme:v.theme.trim(),connection:v.connection.trim(),source:v.source.trim(),createdAt:new Date().toISOString()});persist();repForm.reset();renderRepertoires()});
+ window.removeRepertoire=i=>{if(!confirm('Excluir este repertório?'))return;data.repertoires.splice(i,1);persist();renderRepertoires()};
+ window.replanOverdueTasks=()=>{
+  const today=iso(localDate(new Date())),overdue=(data.tasks||[]).map((x,i)=>({...x,i})).filter(x=>!x.done&&x.date&&x.date<today);
+  if(!overdue.length){alert('Você não tem tarefas atrasadas.');return}
+  if(!confirm('Redistribuir '+overdue.length+' tarefa(s) atrasada(s) nos próximos dias úteis? As demais informações serão preservadas.'))return;
+  let cursor=localDate(new Date());cursor.setDate(cursor.getDate()+1);
+  overdue.forEach(x=>{while(cursor.getDay()===0||cursor.getDay()===6)cursor.setDate(cursor.getDate()+1);data.tasks[x.i]={...data.tasks[x.i],previousDate:data.tasks[x.i].previousDate||data.tasks[x.i].date,date:iso(cursor)};cursor.setDate(cursor.getDate()+1)});
+  persist();renderAll();alert('Tarefas redistribuídas. Confira as novas datas na aba Tarefas.');
+ };
+ const baseRenderErrors=renderErrors;
+ renderErrors=function(){baseRenderErrors();document.querySelectorAll('#errorTable tr').forEach((tr,i)=>{const item=data.errors[i];if(!item||!tr.children[3])return;tr.children[3].innerHTML='<span class="smart-tag">'+esc(item.category||'Não classificado')+'</span><br>'+esc(item.reason||'')})};
+ const baseRenderAll=renderAll;
+ renderAll=function(){baseRenderAll();renderSmartDashboard();renderMockInsights();renderRepertoires()};
+ renderSmartDashboard();renderMockInsights();renderRepertoires();
+})();
+
 </script>
 <script>
 let deferredInstallPrompt=null;
