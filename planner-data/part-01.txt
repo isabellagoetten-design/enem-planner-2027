@@ -352,6 +352,48 @@ input[type="checkbox"]{accent-color:#c96f83!important}
  #essays>.stats .stat-value{margin-top:7px!important}
 }
 
+
+/* CORREÇÃO CRÍTICA DO DASHBOARD: banner compacto e conteúdo visível */
+body:has(#dashboard.active) .topbar>div:first-child{display:none!important}
+#dashboard>.welcome-banner{
+ display:flex!important;align-items:center!important;justify-content:space-between!important;
+ gap:24px!important;min-height:118px!important;height:auto!important;max-height:150px!important;
+ margin:0 0 17px!important;padding:4px 0!important;overflow:hidden!important;
+ border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;
+}
+#dashboard .banner-copy{display:flex!important;flex:1 1 auto!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:7px!important;min-width:0!important}
+#dashboard .banner-kicker{display:block!important;color:#9a6871!important;font:600 10px/1.4 Inter,"Segoe UI",sans-serif!important;letter-spacing:1.2px!important;text-transform:uppercase!important}
+#dashboard #welcomeTitle{display:block!important;margin:0!important;color:#71313b!important;font:700 clamp(27px,3vw,37px)/1.12 Georgia,"Times New Roman",serif!important;letter-spacing:-.8px!important}
+#dashboard #welcomeTitle em{font-style:normal!important}
+#dashboard #welcomeSubtitle{margin:0!important;color:#8d7074!important;font:italic 14px/1.45 Georgia,"Times New Roman",serif!important}
+#dashboard .personal-goal{margin-top:2px!important;color:#987d7e!important;font:12px/1.4 Georgia,serif!important}
+#dashboard .banner-art{display:none!important}
+#dashboard .banner-art img{display:none!important}
+#dashboard>.stats{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:11px!important;margin:0 0 15px!important}
+#dashboard>.stats>.card{min-height:112px!important;padding:16px 17px!important;background:#f9e8e4!important;border:1px solid #efd9d5!important;border-radius:16px!important;box-shadow:0 4px 15px rgba(104,57,62,.045)!important}
+#dashboard>.stats>.card:nth-child(2){background:#faeee8!important}
+#dashboard>.stats>.card:nth-child(3){background:#f8e9e5!important}
+#dashboard>.stats>.card:nth-child(4){background:#f9eee6!important}
+#dashboard>.stats .stat-top{font:12px Georgia,serif!important;color:#79545a!important}
+#dashboard>.stats .stat-value{font:700 28px/1.1 Georgia,serif!important;color:#71313b!important}
+#dashboard>.stats .stat-sub{font:11px Georgia,serif!important;color:#8e6d70!important}
+#dashboard #smartDashboard{margin:0 0 15px!important}
+#dashboard .smart-card{background:#fffdfa!important;border:1px solid #efd9d5!important;border-radius:16px!important;box-shadow:0 4px 15px rgba(104,57,62,.045)!important}
+#dashboard>.two-col{margin-top:0!important}
+#dashboard>.two-col+.two-col{margin-top:13px!important}
+@media(max-width:900px){
+ #dashboard>.stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media(max-width:760px){
+ #dashboard>.welcome-banner{min-height:0!important;max-height:none!important;margin-bottom:13px!important;padding:0!important}
+ #dashboard #welcomeTitle{font-size:25px!important}
+ #dashboard #welcomeSubtitle{font-size:12px!important}
+ #dashboard .personal-goal{font-size:11px!important}
+ #dashboard>.stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #dashboard>.stats>.card{min-height:95px!important;padding:12px!important}
+ #dashboard>.stats .stat-value{font-size:23px!important}
+}
+
 </style>
 <link rel="manifest" href="./manifest.webmanifest">
 <meta name="theme-color" content="#7A2948">
