@@ -60,7 +60,8 @@ const assert = require('node:assert/strict');
     // Calendar: create a timed task and a separate appointment, then verify persistence.
     await page.locator('#calendarTrigger').click();
     await page.locator('#calendarPopover').waitFor({ state: 'visible' });
-    await page.locator('[data-calendar-date="2026-12-15"]').click();
+    const calendarTestDate = await page.evaluate(() => { const d = new Date(); d.setDate(15); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); });
+    await page.locator('[data-calendar-date="' + calendarTestDate + '"]').click();
     await page.locator('#calendarPopover .calendar-add').click();
     await page.locator('#calendarEventForm [name="kind"]').selectOption('task');
     await page.locator('#calendarEventForm [name="title"]').fill('Tarefa criada pelo calendário');
@@ -81,7 +82,7 @@ const assert = require('node:assert/strict');
     await page.locator('.page.active').waitFor();
     await page.locator('#calendarTrigger').click();
     await page.locator('#calendarPopover').waitFor({ state: 'visible' });
-    await page.locator('[data-calendar-date="2026-12-15"]').click();
+    await page.locator('[data-calendar-date="' + calendarTestDate + '"]').click();
     await page.locator('#calendarAgenda').getByText('Tarefa criada pelo calendário', { exact: true }).waitFor();
     await page.locator('#calendarAgenda').getByText('Consulta de teste', { exact: true }).waitFor();
 
