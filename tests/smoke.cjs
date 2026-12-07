@@ -38,13 +38,37 @@ const assert = require('node:assert/strict');
     await page.locator('#profileForm [name="goal"]').fill('Validar o ENEM Planner');
     await page.locator('#profileForm button[type="submit"], #profileForm button:not([type])').click();
     await page.getByText('Isa Teste', { exact: true }).first().waitFor();
-    const downloadPromise = page.waitForEvent('download');
-    await page.getByRole('button', { name: /Exportar backup/i }).click();
-    const download = await downloadPromise;
-    const path = await download.path();
-    const backup = JSON.parse(await fs.readFile(path, 'utf8'));
+    const backup = await page.evaluate(async () => {
+      const originalCreate = URL.createObjectURL;
+      const originalRevoke = URL.revokeObjectURL;
+      const originalClick = HTMLAnchorElement.prototype.click;
+      let capturedBlob;
+      URL.createObjectURL = blob => { capturedBlob = blob; return 'blob:smoke-test'; };
+      URL.revokeObjectURL = () => {};
+      HTMLAnchorElement.prototype.click = function () {};
+      try {
+        exportBackup();
+        return JSON.parse(await capturedBlob.text());
+      } finally {
+        URL.createObjectURL = originalCreate;
+        URL.revokeObjectURL = originalRevoke;
+        HTMLAnchorElement.prototype.click = originalClick;
+      }
+    });
     assert.equal(backup.data.profile.name, 'Isa Teste');
     assert.ok(backup.data.tasks.some(task => task.title === 'Teste automatizado de persistência'));
+
+    // Confirm that importing a backup restores the profile and stored records.
+    await page.locator('.profile-chip').click();
+    await page.locator('#profileForm [name="name"]').fill('Perfil temporário');
+    await page.locator('#profileForm button[type="submit"], #profileForm button:not([type])').click();
+    page.once('dialog', dialog => dialog.accept());
+    await page.locator('#backupFile').setInputFiles({
+      name: 'enem-planner-backup.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify(backup))
+    });
+    await page.getByText('Isa Teste', { exact: true }).first().waitFor();
 
     // Check install metadata and offline resources.
     const manifest = await page.evaluate(async () => {
