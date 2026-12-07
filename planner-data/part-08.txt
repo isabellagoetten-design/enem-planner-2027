@@ -17,7 +17,15 @@ ABiSwQVwhkLnMgLjCAOIy2SBAgMFcIfMcDCBAAsAGxDMZENiAEGAAhGzMA5hnMgLM/QSAeAAbJBBg8yz
 <main class="main">
   <div class="topbar">
     <div><div class="eyebrow">Seu espaço de estudos</div><h1 id="pageTitle">Visão geral</h1></div>
-    <div class="topbar-right"><button class="btn secondary mobile-menu" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button><button class="profile-chip" onclick="openProfile()"><span class="profile-avatar" id="profileInitial">I</span><span><b id="profileChipName">Isa</b><small>editar perfil</small></span><span class="profile-edit">✎</span></button><button class="btn secondary" id="installAppBtn" type="button">Instalar app</button><div class="date-chip" id="todayDate"></div></div>
+    <div class="topbar-right"><button class="btn secondary mobile-menu" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button><button class="profile-chip" onclick="openProfile()"><span class="profile-avatar" id="profileInitial">I</span><span><b id="profileChipName">Isa</b><small>editar perfil</small></span><span class="profile-edit">✎</span></button><button class="btn secondary" id="installAppBtn" type="button">Instalar app</button><div class="calendar-wrap" id="calendarWrap">
+      <button class="date-chip calendar-trigger" id="calendarTrigger" type="button" aria-expanded="false" aria-controls="calendarPopover"><span aria-hidden="true">▦</span><span id="todayDate"></span><span class="calendar-caret" aria-hidden="true">⌄</span></button>
+      <div class="calendar-popover" id="calendarPopover" hidden>
+        <div class="calendar-head"><button type="button" class="calendar-nav" onclick="changeCalendarMonth(-1)" aria-label="Mês anterior">‹</button><strong id="calendarMonthLabel"></strong><button type="button" class="calendar-nav" onclick="changeCalendarMonth(1)" aria-label="Próximo mês">›</button><button type="button" class="calendar-today" onclick="goCalendarToday()">Hoje</button></div>
+        <div class="calendar-weekdays"><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span><span>Dom</span></div>
+        <div class="calendar-days" id="calendarDays"></div>
+        <div class="calendar-agenda"><div class="calendar-agenda-head"><strong id="calendarSelectedLabel"></strong><button type="button" class="calendar-add" onclick="openCalendarEvent()">+ Adicionar</button></div><div id="calendarAgenda"></div></div>
+      </div>
+    </div></div>
   </div>
 
   <section class="page active" id="dashboard">
