@@ -138,9 +138,9 @@ $('#profileForm').addEventListener('submit',e=>{e.preventDefault();const f=e.tar
 let data = {
  schedule:read('schedule',[
   {day:'Segunda',time:'14:30–16:30',subject:'Redação',activity:'Estudo de estrutura + produção/correção'},
-  {day:'Terça',time:'14:30–17:30',subject:'Matemática',activity:'Teoria objetiva + questões'},
+  {day:'Terça',time:'14:30–16:30',subject:'Matemática',activity:'Teoria objetiva + questões'},
   {day:'Quarta',time:'14:30–16:30',subject:'Linguagens',activity:'Interpretação + Português/Inglês'},
-  {day:'Quinta',time:'14:30–17:30',subject:'Ciências da Natureza',activity:'Biologia, Física ou Química'},
+  {day:'Quinta',time:'14:30–16:30',subject:'Ciências da Natureza',activity:'Biologia, Física ou Química'},
   {day:'Sexta',time:'14:30–16:30',subject:'Ciências Humanas',activity:'História, Geografia, Filosofia ou Sociologia'},
   {day:'Domingo',time:'09:00–10:00',subject:'Ciências da Natureza',activity:'Questões e retomada de conteúdo'},
   {day:'Domingo',time:'10:00–13:00',subject:'Revisão geral',activity:'Questões, caderno de erros e revisão semanal'}
