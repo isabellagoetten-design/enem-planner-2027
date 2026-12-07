@@ -241,6 +241,53 @@ body{background-color:#FFFCF7!important}
 .sidebar{background:#FFF8FB!important}
 .logo{background:#F9DDE5 url('/enem-planner-2027/icons/icon-512.png') center/contain no-repeat!important}
 .logo img{display:none!important}
+
+/* Ajustes finais de identidade visual: título legível e marca reconhecível */
+.banner-copy h2{
+  font-family:Georgia,"Times New Roman",serif!important;
+  font-size:clamp(25px,2.6vw,32px)!important;
+  font-weight:700!important;
+  line-height:1.2!important;
+  letter-spacing:-.65px!important;
+  color:#B84F78!important;
+  text-shadow:none!important;
+}
+.banner-copy h2 em{
+  color:#B84F78!important;
+  font-style:normal!important;
+  font-weight:700!important;
+}
+.logo{
+  position:relative!important;
+  display:grid!important;
+  place-items:center!important;
+  overflow:hidden!important;
+  background:linear-gradient(145deg,#E98AAF,#C85C86)!important;
+  border:2px solid #FFF!important;
+  border-radius:13px 13px 13px 5px!important;
+  box-shadow:0 3px 0 #F2C7D7!important;
+}
+.logo::before{
+  content:"E"!important;
+  display:block!important;
+  color:#FFF9F2!important;
+  font-family:Georgia,"Times New Roman",serif!important;
+  font-size:29px!important;
+  font-weight:700!important;
+  line-height:1!important;
+  transform:translateY(-1px)!important;
+}
+.logo::after{
+  content:"✦"!important;
+  position:absolute!important;
+  right:5px!important;
+  bottom:3px!important;
+  color:#FFE99A!important;
+  font-size:10px!important;
+  line-height:1!important;
+}
+.logo img{display:none!important}
+
 </style>
 <link rel="manifest" href="./manifest.webmanifest">
 <meta name="theme-color" content="#7A2948">
