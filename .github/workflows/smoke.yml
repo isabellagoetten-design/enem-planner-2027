@@ -22,8 +22,8 @@ jobs:
       - name: Install Playwright
         run: |
           npm init -y
-          npm install --no-save playwright
-          npx playwright install --with-deps chromium
+          npm install --no-save --no-audit --no-fund playwright
+          npx playwright install chromium
       - name: Start local site
         run: |
           python3 -m http.server 4173 --directory . >/tmp/enem-planner-server.log 2>&1 &
