@@ -207,5 +207,58 @@ window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();def
 if(installAppButton)installAppButton.addEventListener('click',async()=>{if(deferredInstallPrompt){deferredInstallPrompt.prompt();await deferredInstallPrompt.userChoice;deferredInstallPrompt=null;installAppButton.hidden=true;}else{alert('Para instalar: abra o menu ⋮ do Chrome e escolha “Instalar app” ou “Adicionar à tela inicial”. Se essa opção não aparecer, atualize a página e tente novamente.');}});
 window.addEventListener('appinstalled',()=>{if(installAppButton)installAppButton.hidden=true;});
 if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js').catch(error=>console.error('Falha ao registrar o modo offline:',error));});}
+
+/* Calendário compacto com agenda diária e integração com tarefas. */
+(()=>{
+ const pad=n=>String(n).padStart(2,'0');
+ const toISO=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+ const fromISO=v=>{const [y,m,d]=String(v).split('-').map(Number);return new Date(y,m-1,d,12)};
+ const today=()=>toISO(new Date());
+ let selected= today(), cursor= new Date(new Date().getFullYear(),new Date().getMonth(),1,12);
+ const trigger=document.getElementById('calendarTrigger'), pop=document.getElementById('calendarPopover'), wrap=document.getElementById('calendarWrap'), form=document.getElementById('calendarEventForm');
+ const labelDate=v=>fromISO(v).toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
+ const itemsFor=v=>{
+  const items=[];
+  (data.calendarEvents||[]).forEach((x,i)=>{if(x.date===v)items.push({kind:'event',title:x.title,time:x.startTime||'',end:x.endTime||'',subject:x.subject||'',notes:x.notes||'',index:i})});
+  (data.tasks||[]).forEach((x,i)=>{if(x.date===v)items.push({kind:'task',title:x.title,time:x.time||'',end:x.endTime||'',subject:x.subject||'',done:!!x.done,index:i})});
+  (data.reviews||[]).forEach((x,i)=>{if(x.date===v)items.push({kind:'review',title:'Revisão: '+x.content,time:'',subject:x.subject||'',done:!!x.done,index:i})});
+  return items.sort((a,b)=>(a.time||'99:99').localeCompare(b.time||'99:99'));
+ };
+ const countFor=v=>itemsFor(v).length;
+ function render(){
+  const monthLabel=cursor.toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
+  document.getElementById('calendarMonthLabel').textContent=monthLabel.charAt(0).toUpperCase()+monthLabel.slice(1);
+  document.getElementById('calendarSelectedLabel').textContent=labelDate(selected);
+  document.getElementById('todayDate').textContent=new Date().toLocaleDateString('pt-BR',{day:'2-digit',month:'long',year:'numeric'});
+  const first=new Date(cursor.getFullYear(),cursor.getMonth(),1,12), start=(first.getDay()+6)%7;
+  const gridStart=new Date(first);gridStart.setDate(first.getDate()-start);
+  const days=[];
+  for(let i=0;i<42;i++){const d=new Date(gridStart);d.setDate(gridStart.getDate()+i);const iso=toISO(d),outside=d.getMonth()!==cursor.getMonth();days.push('<button type="button" class="calendar-day'+(outside?' outside':'')+(iso===selected?' selected':'')+(iso===today()?' today':'')+'" data-calendar-date="'+iso+'" aria-label="'+d.toLocaleDateString('pt-BR')+'">'+d.getDate()+(countFor(iso)?'<i></i>':'')+'</button>')}
+  document.getElementById('calendarDays').innerHTML=days.join('');
+  document.getElementById('calendarDays').querySelectorAll('[data-calendar-date]').forEach(b=>b.addEventListener('click',()=>{selected=b.dataset.calendarDate;const d=fromISO(selected);cursor=new Date(d.getFullYear(),d.getMonth(),1,12);render()}));
+  const items=itemsFor(selected);
+  document.getElementById('calendarAgenda').innerHTML=items.length?items.map(x=>'<div class="calendar-agenda-item '+x.kind+(x.done?' done':'')+'"><span class="calendar-agenda-dot"></span><div class="calendar-agenda-copy"><strong>'+esc(x.title)+'</strong><small>'+(x.time?x.time+(x.end?'–'+x.end:'')+' · ':'')+esc(x.subject||({task:'Tarefa',event:'Compromisso',review:'Revisão'}[x.kind]))+'</small></div>'+(x.kind==='task'?'<span class="calendar-status">'+(x.done?'Feita':'Tarefa')+'</span>':x.kind==='event'?'<button type="button" class="calendar-delete" data-delete-event="'+x.index+'" aria-label="Excluir compromisso">×</button>':'<span class="calendar-status">Revisão</span>')+'</div>').join(''):'<p class="calendar-empty">Nada agendado para este dia. Aproveite o espaço ou adicione algo.</p>';
+  document.getElementById('calendarAgenda').querySelectorAll('[data-delete-event]').forEach(b=>b.addEventListener('click',()=>{const i=Number(b.dataset.deleteEvent);if(!confirm('Excluir este compromisso?'))return;data.calendarEvents.splice(i,1);persist();renderAll()}));
+ }
+ window.changeCalendarMonth=delta=>{cursor=new Date(cursor.getFullYear(),cursor.getMonth()+delta,1,12);selected=toISO(cursor);render()};
+ window.goCalendarToday=()=>{selected=today();const d=fromISO(selected);cursor=new Date(d.getFullYear(),d.getMonth(),1,12);render()};
+ window.openCalendarEvent=()=>{form.reset();form.elements.date.value=selected;form.elements.startTime.value='14:00';form.elements.endTime.value='15:00';document.getElementById('calendarEventTitle').textContent='Adicionar ao calendário';closeCalendar();openModal('calendarEventModal')};
+ function closeCalendar(){pop.hidden=true;trigger.setAttribute('aria-expanded','false')}
+ trigger.addEventListener('click',()=>{const opening=pop.hidden;pop.hidden=!opening;trigger.setAttribute('aria-expanded',String(opening));if(opening)render()});
+ document.addEventListener('click',e=>{if(!e.composedPath().includes(wrap))closeCalendar()});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeCalendar()});
+ form.addEventListener('submit',e=>{
+  e.preventDefault();const v=formData(form);
+  if(v.endTime&&v.endTime<=v.startTime){alert('O horário de término precisa ser depois do início.');return}
+  if(v.kind==='task')data.tasks.push({title:v.title.trim(),subject:v.subject.trim(),date:v.date,time:v.startTime,endTime:v.endTime,type:'Estudo',notes:v.notes.trim(),done:false});
+  else data.calendarEvents.push({id:'event_'+Date.now(),title:v.title.trim(),subject:v.subject.trim(),date:v.date,startTime:v.startTime,endTime:v.endTime,notes:v.notes.trim()});
+  selected=v.date;const d=fromISO(selected);cursor=new Date(d.getFullYear(),d.getMonth(),1,12);
+  persist();closeModal('calendarEventModal');renderAll();pop.hidden=false;trigger.setAttribute('aria-expanded','true');
+ });
+ const baseRenderAll=renderAll;
+ renderAll=function(){baseRenderAll();render()};
+ render();
+})();
+
 </script></body>
 </html>

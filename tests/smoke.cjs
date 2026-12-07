@@ -57,6 +57,35 @@ const assert = require('node:assert/strict');
     await page.locator('.nav button[data-page="tasks"]').click();
     await page.locator('#taskTable').getByText('Teste automatizado de persistência', { exact: true }).waitFor();
 
+    // Calendar: create a timed task and a separate appointment, then verify persistence.
+    await page.locator('#calendarTrigger').click();
+    await page.locator('#calendarPopover').waitFor({ state: 'visible' });
+    const calendarTestDate = await page.evaluate(() => { const d = new Date(); d.setDate(15); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); });
+    await page.locator('[data-calendar-date="' + calendarTestDate + '"]').click();
+    await page.locator('#calendarPopover .calendar-add').click();
+    await page.locator('#calendarEventForm [name="kind"]').selectOption('task');
+    await page.locator('#calendarEventForm [name="title"]').fill('Tarefa criada pelo calendário');
+    await page.locator('#calendarEventForm [name="subject"]').fill('Biologia');
+    await page.locator('#calendarEventForm [name="startTime"]').fill('16:00');
+    await page.locator('#calendarEventForm [name="endTime"]').fill('17:00');
+    await page.locator('#calendarEventForm button[type="submit"]').click();
+    await page.locator('#taskTable').getByText('Tarefa criada pelo calendário', { exact: true }).waitFor();
+    await page.locator('#calendarAgenda').getByText('Tarefa criada pelo calendário', { exact: true }).waitFor();
+    await page.locator('#calendarPopover .calendar-add').click();
+    await page.locator('#calendarEventForm [name="kind"]').selectOption('event');
+    await page.locator('#calendarEventForm [name="title"]').fill('Consulta de teste');
+    await page.locator('#calendarEventForm [name="startTime"]').fill('18:00');
+    await page.locator('#calendarEventForm [name="endTime"]').fill('18:30');
+    await page.locator('#calendarEventForm button[type="submit"]').click();
+    await page.locator('#calendarAgenda').getByText('Consulta de teste', { exact: true }).waitFor();
+    await page.reload({ waitUntil: 'networkidle' });
+    await page.locator('.page.active').waitFor();
+    await page.locator('#calendarTrigger').click();
+    await page.locator('#calendarPopover').waitFor({ state: 'visible' });
+    await page.locator('[data-calendar-date="' + calendarTestDate + '"]').click();
+    await page.locator('#calendarAgenda').getByText('Tarefa criada pelo calendário', { exact: true }).waitFor();
+    await page.locator('#calendarAgenda').getByText('Consulta de teste', { exact: true }).waitFor();
+
     // Update the profile and verify that the exported backup includes it.
     await page.locator('.profile-chip').click();
     await page.locator('#profileForm [name="name"]').fill('Isa Teste');
@@ -84,6 +113,8 @@ const assert = require('node:assert/strict');
     assert.ok(backup.data.tasks.some(task => task.title === 'Teste automatizado de persistência'));
     assert.ok(backup.data.repertoires.some(item => item.title === 'Constituição Federal de 1988'));
     assert.ok(backup.data.errors.some(item => item.category === 'Cálculo'));
+    assert.ok(backup.data.calendarEvents.some(item => item.title === 'Consulta de teste'));
+    assert.ok(backup.data.tasks.some(item => item.title === 'Tarefa criada pelo calendário' && item.time === '16:00'));
 
     // Confirm that importing a backup restores the profile and stored records.
     await page.locator('.profile-chip').click();
@@ -130,7 +161,7 @@ const assert = require('node:assert/strict');
     await mobile.close();
 
     assert.deepEqual(errors, [], 'no uncaught browser JavaScript errors');
-    process.stdout.write('PASS: navigation, integrated dashboard, repertoire bank, classified error journal, task persistence, profile and full backup/restore, PWA/offline, mobile layout, and browser runtime.\n');
+    process.stdout.write('PASS: navigation, integrated dashboard, repertoire bank, classified error journal, task persistence, calendar with timed tasks and appointments, profile and full backup/restore, PWA/offline, mobile layout, and browser runtime.\n');
   } finally {
     await browser.close();
   }
