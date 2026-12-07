@@ -20,6 +20,31 @@ const assert = require('node:assert/strict');
       await page.locator('#' + id + '.page.active').waitFor();
     }
 
+    // Verify integrated study dashboard and create a repertoire entry.
+    await page.locator('.nav button[data-page="dashboard"]').click();
+    await page.locator('#smartDashboard').waitFor();
+    await page.locator('#smartWeekLabel').waitFor();
+    await page.locator('.nav button[data-page="essays"]').click();
+    await page.locator('#repertoireForm').waitFor();
+    await page.locator('#repertoireForm [name="title"]').fill('Constituição Federal de 1988');
+    await page.locator('#repertoireForm [name="theme"]').fill('Direitos sociais');
+    await page.locator('#repertoireForm [name="connection"]').fill('Relacionar a garantia legal à distância entre direito previsto e acesso efetivo.');
+    await page.locator('#repertoireForm [name="source"]').fill('Legislação');
+    await page.locator('#repertoireForm button[type="submit"]').click();
+    await page.locator('#repertoireList').getByText('Constituição Federal de 1988').waitFor();
+
+    // Confirm the error journal now records a structured classification.
+    await page.locator('.nav button[data-page="errors"]').click();
+    await page.locator('button').filter({ hasText: 'Anotar erro' }).first().click();
+    await page.locator('#errorForm [name="date"]').fill(new Date().toISOString().slice(0, 10));
+    await page.locator('#errorForm [name="subject"]').fill('Matemática');
+    await page.locator('#errorForm [name="topic"]').fill('Porcentagem');
+    await page.locator('#errorForm [name="category"]').selectOption('Cálculo');
+    await page.locator('#errorForm [name="reason"]').fill('Errei o procedimento de cálculo.');
+    await page.locator('#errorForm [name="fix"]').fill('Refazer exercícios comentados.');
+    await page.locator('#errorForm button[type="submit"], #errorForm button:not([type])').click();
+    await page.locator('#errorTable').getByText('Cálculo', { exact: true }).waitFor();
+
     // Create a task and confirm that it survives a full reload.
     await page.locator('.nav button[data-page="tasks"]').click();
     await page.locator('button').filter({ hasText: 'Nova tarefa' }).first().click();
@@ -57,6 +82,8 @@ const assert = require('node:assert/strict');
     });
     assert.equal(backup.data.profile.name, 'Isa Teste');
     assert.ok(backup.data.tasks.some(task => task.title === 'Teste automatizado de persistência'));
+    assert.ok(backup.data.repertoires.some(item => item.title === 'Constituição Federal de 1988'));
+    assert.ok(backup.data.errors.some(item => item.category === 'Cálculo'));
 
     // Confirm that importing a backup restores the profile and stored records.
     await page.locator('.profile-chip').click();
@@ -103,7 +130,7 @@ const assert = require('node:assert/strict');
     await mobile.close();
 
     assert.deepEqual(errors, [], 'no uncaught browser JavaScript errors');
-    process.stdout.write('PASS: navigation, task CRUD/persistence, profile, backup, PWA metadata/icons, offline reload, mobile layout, and browser runtime.\n');
+    process.stdout.write('PASS: navigation, integrated dashboard, repertoire bank, classified error journal, task persistence, profile and full backup/restore, PWA/offline, mobile layout, and browser runtime.\n');
   } finally {
     await browser.close();
   }
