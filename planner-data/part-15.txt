@@ -145,7 +145,7 @@ let data = {
   {day:'Domingo',time:'09:00–10:00',subject:'Ciências da Natureza',activity:'Questões e retomada de conteúdo'},
   {day:'Domingo',time:'10:00–13:00',subject:'Revisão geral',activity:'Questões, caderno de erros e revisão semanal'}
  ]),
- contents:read('contents',[]),tasks:read('tasks',[]),reviews:read('reviews',[]),essays:read('essays',[]),mocks:read('mocks',[]),errors:read('errors',[]),studies:read('studies',[])
+ contents:read('contents',[]),tasks:read('tasks',[]),reviews:read('reviews',[]),essays:read('essays',[]),mocks:read('mocks',[]),errors:read('errors',[]),studies:read('studies',[]),repertoires:read('repertoires',[])
 };
 const roadmapPlan = [
  {month:'Dezembro 2026',phase:'Fase 1 · Construção da base',goal:'Construir fundamentos e pré-requisitos. Priorizar compreensão, exemplos resolvidos e exercícios básicos.',weekly:'Manter 2h de redação por semana e reservar 1h para revisão e questões.',groups:[
